@@ -1,0 +1,10 @@
+﻿.env
+*.db
+*.sqlite
+__pycache__/
+desktop/dist/
+desktop/build/
+mobile/node_modules/
+mobile/android/
+.venv/
+venv/

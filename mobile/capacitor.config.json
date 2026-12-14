@@ -1,0 +1,15 @@
+{
+  "appId": "com.autonomousseo.agent",
+  "appName": "Autonomous SEO Agent",
+  "webDir": "../frontend",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

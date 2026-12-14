@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Autonomous SEO AI Agent — Command Center</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-title">Autonomous SEO</div>
+          <div class="brand-subtitle">24/7 LangGraph Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-nav-view="overview">
+          <span class="nav-btn-left">Command Center &amp; Cron</span>
+        </button>
+        <button class="nav-btn" data-nav-view="audit">
+          <span class="nav-btn-left">Technical Audit &amp; Schema</span>
+        </button>
+        <button class="nav-btn" data-nav-view="rankings">
+          <span class="nav-btn-left">Live GSC &amp; GA4 Rankings</span>
+        </button>
+        <button class="nav-btn" data-nav-view="competitors">
+          <span class="nav-btn-left">Competitors &amp; Content Gap</span>
+        </button>
+        <button class="nav-btn" data-nav-view="content">
+          <span class="nav-btn-left">Autonomous Content &amp; Meta</span>
+        </button>
+        <button class="nav-btn" data-nav-view="offpage">
+          <span class="nav-btn-left">Backlinks, Local &amp; Video</span>
+        </button>
+        <button class="nav-btn" data-nav-view="approvals">
+          <span class="nav-btn-left">Approvals &amp; 1-Click Undo</span>
+          <span class="nav-badge" id="pendingNavBadge">2</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ws-indicator">
+          <span class="status-dot" id="wsStatusDot"></span>
+          <span id="wsStatusLabel">Connecting...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Toggle Menu">Menu</button>
+          <select class="select" id="siteSelect" aria-label="Select Website"></select>
+          <button class="btn btn-secondary" id="openAddSiteModalBtn">+ Add Site</button>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="mode-toggle-pill" title="Switch Safety Execution Mode">
+            <button class="mode-option active-approval" id="modeApprovalBtn">Approval Mode</button>
+            <button class="mode-option" id="modeAutopilotBtn">Auto-Pilot Mode</button>
+          </div>
+
+          <select class="select" id="llmProviderSelect" aria-label="Switch AI LLM Brain">
+            <option value="gemini">Brain: Gemini 2.5</option>
+            <option value="openai">Brain: OpenAI GPT-4o</option>
+            <option value="groq">Brain: Groq Llama-3.3</option>
+            <option value="ollama">Brain: Local Ollama</option>
+          </select>
+
+          <button class="btn btn-cyan" id="enablePushBtn">Enable Push</button>
+          <button class="btn btn-primary" id="runLangGraphBtn">Run Full AI Cycle</button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- VIEW 1: OVERVIEW, LIVE LOGS & DAILY CRON -->
+        <section class="view-panel active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Technical SEO Health</div>
+              <div class="kpi-value" id="kpiHealthScore" style="color:#34d399;">88.5/100</div>
+              <div class="kpi-meta" id="kpiCmsBadge">CMS: SHOPIFY</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Pending Approvals</div>
+              <div class="kpi-value" id="kpiPendingCount" style="color:#fbbf24;">2</div>
+              <div class="kpi-meta" id="kpiModeText">1-Click Approval Gate</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Active Ranking Drops</div>
+              <div class="kpi-value" id="kpiRankingDrops" style="color:#fb7185;">1</div>
+              <div class="kpi-meta">GSC + GA4 24h Watchdog</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Rollback Backups</div>
+              <div class="kpi-value" id="kpiSnapshotsCount" style="color:#22d3ee;">1</div>
+              <div class="kpi-meta">SHA-256 Write-Ahead Vault</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Live Autonomous Agent Stream</div>
+                  <div class="card-subtitle">Real-time WebSocket logs from Crawler, LangGraph, and Safety Vault</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <select class="select" id="logLevelFilter" aria-label="Filter Log Level">
+                    <option value="ALL">All Levels</option>
+                    <option value="INFO">INFO</option>
+                    <option value="SUCCESS">SUCCESS</option>
+                    <option value="WARN">WARN</option>
+                    <option value="ERROR">ERROR</option>
+                  </select>
+                  <button class="btn btn-secondary" id="pauseLogsBtn">Pause</button>
+                  <button class="btn btn-secondary" id="clearLogsBtn">Clear</button>
+                </div>
+              </div>
+              <div class="terminal-box" id="liveTerminal"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Daily Automated Routine (06:00 – 09:00 AM)</div>
+                  <div class="card-subtitle">APScheduler persistent daily SEO cron checklist</div>
+                </div>
+              </div>
+              <div class="cron-list" id="dailyCronList"></div>
+            </div>
+          </div>
+
+          <div class="equal-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">7-Day Organic Clicks Velocity (GSC)</div>
+              </div>
+              <div id="gscTrendChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Technical Audit Issue Distribution</div>
+              </div>
+              <div id="auditBreakdownChart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TECHNICAL SEO AUDIT & SCHEMA GENERATOR -->
+        <section class="view-panel" id="view-audit">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Universal Technical SEO &amp; Core Web Vitals Auditor</div>
+                <div class="card-subtitle">Scans 404 broken links, 301/302 redirect chains, CWV, Alt tags, duplicate metas, canonicals, robots.txt &amp; XML sitemap</div>
+              </div>
+              <button class="btn btn-primary" id="runAuditBtn">Scan &amp; Auto-Stage Fixes</button>
+            </div>
+            <div id="cwvMetricsRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Issue Category</th>
+                    <th>Affected URL</th>
+                    <th>Autonomous Resolution</th>
+                  </tr>
+                </thead>
+                <tbody id="auditIssuesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Automatic JSON-LD Schema Markup Generator &amp; Injector</div>
+                <div class="card-subtitle">Generates valid Schema.org structured data and stages CMS injection</div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field-group">
+                <label class="field-label" for="schemaUrlInput">Target Page URL</label>
+                <input class="input" id="schemaUrlInput" placeholder="https://shop-demo.example.com/products/pure-sidr-honey" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="schemaTypeSelect">Schema Type</label>
+                <select class="select" id="schemaTypeSelect">
+                  <option value="auto">Auto-Detect Page Type</option>
+                  <option value="Product">Product + Offer</option>
+                  <option value="FAQPage">FAQPage</option>
+                  <option value="Article">Article</option>
+                  <option value="LocalBusiness">LocalBusiness</option>
+                  <option value="Organization">Organization</option>
+                  <option value="VideoObject">VideoObject</option>
+                </select>
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn btn-cyan" id="generateSchemaBtn">Generate &amp; Stage JSON-LD</button>
+              </div>
+            </div>
+            <pre class="code-preview" id="schemaOutputBox">{ "//": "Click Generate & Stage JSON-LD to build page schema." }</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 3: GSC & GA4 LIVE RANKING INTELLIGENCE -->
+        <section class="view-panel" id="view-rankings">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Google Search Console &amp; GA4 Live Ranking Watchdog</div>
+                <div class="card-subtitle">Detects position drops &amp; CTR decay, diagnoses root causes, and queues meta/content updates</div>
+              </div>
+              <button class="btn btn-primary" id="syncRankingsBtn">Sync GSC &amp; GA4 Now</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Keyword &amp; Page</th>
+                    <th>Impressions</th>
+                    <th>Clicks</th>
+                    <th>CTR</th>
+                    <th>Position &amp; Delta</th>
+                    <th>Root-Cause Diagnosis</th>
+                  </tr>
+                </thead>
+                <tbody id="rankingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: COMPETITOR & KEYWORD RESEARCH ENGINE -->
+        <section class="view-panel" id="view-competitors">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Top-10 SERP Competitor Scraper &amp; Content Gap Matrix</div>
+                <div class="card-subtitle">Benchmarks competitor word count, H1–H6 structure, keyword density, and 4-way Search Intent</div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field-group">
+                <label class="field-label" for="compKeywordInput">Target Seed Keyword</label>
+                <input class="input" id="compKeywordInput" placeholder="e.g. pure sidr honey price" />
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn btn-primary" id="runCompetitorBtn">Analyze Top-10 Competitors</button>
+              </div>
+            </div>
+            <div id="compSummaryBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Content Gap Keyword (Missing on Your Site)</th>
+                    <th>Search Intent</th>
+                    <th>Opportunity Score</th>
+                  </tr>
+                </thead>
+                <tbody id="compGapBody">
+                  <tr><td colspan="3" class="card-subtitle">Enter a seed keyword and run Top-10 Competitor Analysis.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: AUTONOMOUS CONTENT & ON-PAGE OPTIMIZER -->
+        <section class="view-panel" id="view-content">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Autonomous Human-Like SEO Writer &amp; On-Page Refresher</div>
+                <div class="card-subtitle">Writes plagiarism-checked articles &amp; product descriptions with LSI entities, internal links, and A/B meta tags</div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field-group">
+                <label class="field-label" for="contentKeywordInput">Primary Target Keyword</label>
+                <input class="input" id="contentKeywordInput" placeholder="e.g. cold extracted sidr honey benefits" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="contentTypeSelect">Deliverable Type</label>
+                <select class="select" id="contentTypeSelect">
+                  <option value="blog_article">Long-Form SEO Article</option>
+                  <option value="product_description">E-Commerce Product Copy</option>
+                  <option value="landing_page">SaaS / Service Landing Page</option>
+                </select>
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn btn-primary" id="generateContentBtn">Write &amp; Stage Content</button>
+              </div>
+            </div>
+            <pre class="code-preview" id="generatedContentOutput">Ready to generate human-like SEO copy with contextual internal links and uniqueness verification.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 6: OFF-PAGE, LOCAL GBP & YOUTUBE VIDEO SEO -->
+        <section class="view-panel" id="view-offpage">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Backlink Outreach, Google Business Profile (Local) &amp; YouTube Video SEO</div>
+                <div class="card-subtitle">Drafts personalized backlink outreach emails, audits Local NAP consistency, and generates YouTube chapters/tags</div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field-group">
+                <label class="field-label" for="offpageModeSelect">Optimization Engine</label>
+                <select class="select" id="offpageModeSelect">
+                  <option value="backlinks">Backlink Prospects + Outreach Emails</option>
+                  <option value="local_gbp">Google Business Profile &amp; Local Keywords</option>
+                  <option value="youtube_video">YouTube Video Titles, Tags, Chapters &amp; Schema</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="offpageTopicInput">Niche Keyword / Video Topic</label>
+                <input class="input" id="offpageTopicInput" placeholder="e.g. organic herbal remedies" />
+              </div>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn btn-cyan" id="runOffpageBtn">Generate Campaign</button>
+              </div>
+            </div>
+            <pre class="code-preview" id="offpageOutputBox">Select Backlink Outreach, Local GBP Audit, or YouTube Video SEO above.</pre>
+          </div>
+        </section>
+
+        <!-- VIEW 7: APPROVAL CENTER & 1-CLICK UNDO ROLLBACK VAULT -->
+        <section class="view-panel" id="view-approvals">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">SEO Action Approval Queue</div>
+                <div class="card-subtitle">Inspect Before/After diffs and publish with 1-Click Approval (or automatic in Auto-Pilot Mode)</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID &amp; Type</th>
+                    <th>Action Summary &amp; Target URL</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Inspect</th>
+                    <th>Decision</th>
+                  </tr>
+                </thead>
+                <tbody id="approvalsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Immutable Pre-Change Backup Vault (1-Click Undo / Rollback)</div>
+                <div class="card-subtitle">Every CMS change saves an atomic write-ahead snapshot before publishing</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Snapshot</th>
+                    <th>CMS</th>
+                    <th>Target URL</th>
+                    <th>SHA-256 Checksum</th>
+                    <th>Vault State</th>
+                    <th>1-Click Rollback</th>
+                  </tr>
+                </thead>
+                <tbody id="snapshotsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Website Modal -->
+  <div class="modal-backdrop" id="addSiteModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title">Connect Website (Universal CMS Auto-Detect)</div>
+        <button class="btn btn-secondary" id="closeAddSiteModalBtn">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <label class="field-label" for="newSiteName">Brand / Website Name</label>
+          <input class="input" id="newSiteName" placeholder="e.g. My E-Commerce Store" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newSiteUrl">Website URL (WordPress, Shopify, Webflow, Custom HTML/PHP)</label>
+          <input class="input" id="newSiteUrl" placeholder="https://example.com" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newSiteMode">Initial Safety Mode</label>
+          <select class="select" id="newSiteMode">
+            <option value="approval">Approval Mode (1-Click Confirm)</option>
+            <option value="autopilot">Auto-Pilot Mode (Publish with Backup)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newSiteKeywords">Seed Keywords (comma-separated)</label>
+          <input class="input" id="newSiteKeywords" placeholder="keyword 1, keyword 2, keyword 3" />
+        </div>
+        <button class="btn btn-primary" id="saveNewSiteBtn">Auto-Detect CMS &amp; Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payload Diff Inspection Modal -->
+  <div class="modal-backdrop" id="diffModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title">Before vs. After CMS Mutation Diff</div>
+        <button class="btn btn-secondary" id="closeDiffModalBtn">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="field-label" style="margin-bottom:4px;">State Before (Saved in Rollback Vault)</div>
+          <pre class="code-preview" id="diffBeforeBox"></pre>
+        </div>
+        <div>
+          <div class="field-label" style="margin-bottom:4px;">Proposed SEO Update</div>
+          <pre class="code-preview" id="diffAfterBox"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="./assets/js/api_client.js"></script>
+  <script src="./assets/js/ws_live_logs.js"></script>
+  <script src="./assets/js/charts_renderer.js"></script>
+  <script src="./assets/js/approval_center.js"></script>
+  <script src="./assets/js/pwa_push.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
