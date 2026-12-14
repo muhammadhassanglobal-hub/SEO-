@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    ES6+ REST API CLIENT FOR FASTAPI BACKEND WITH OFFLINE FALLBACK STATE
    ========================================================================== */
 
@@ -26,7 +26,7 @@
     constructor() {
       const defaultBase =
         window.location.protocol.startsWith("http") && window.location.host
-          ? window.location.origin
+          ? ((window.Capacitor || window.location.hostname === "localhost" && !window.location.port) ? "http://192.168.100.34:8000" : window.location.origin)
           : "";
       this.baseUrl = safeStorageGet("seo_agent_api_base", defaultBase).replace(/\/$/, "");
       this.isBackendOnline = false;
@@ -179,3 +179,4 @@
 
   window.SEOAgent.api = new SEOApiClient();
 })();
+
